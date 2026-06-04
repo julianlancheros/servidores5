@@ -1,0 +1,9 @@
+vendor/
+.env
+composer.lock
+logs/
+*.log
+.DS_Store
+.idea/
+.vscode/
+docker-compose.override.yml

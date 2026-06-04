@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      - PG_HOST=postgres_db
+      - PG_PORT=5432
+      - PG_DB=escuela_db
+      - PG_USER=postgres
+      - PG_PASSWORD=postgres123
+      - MONGO_URI=mongodb://mongo_db:27017
+    depends_on:
+      - postgres_db
+      - mongo_db
+    volumes:
+      - ./public:/var/www/html/public
+      - ./config.php:/var/www/html/config.php
+    networks:
+      - app_network
+
+  postgres_db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=escuela_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo_db:
+    image: mongo:6
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  mongo_data:
+
+networks:
+  app_network:
+    driver: bridge
